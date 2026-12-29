@@ -43,11 +43,30 @@ jobs:
           gradle-version: '8.11.1'
           cache-read-only: ${{ github.ref != 'refs/heads/main' }}
 
-      - name: Generate Gradle wrapper (jar is not stored in git)
+      - name: Generate Gradle wrapper
         run: gradle wrapper --gradle-version 8.11.1 --distribution-type bin --no-daemon
 
       - name: Assemble Debug
-        run: ./gradlew :app:assembleDebug --no-daemon --stacktrace
+        run: |
+          set -o pipefail
+          ./gradlew :app:assembleDebug --no-daemon --console=plain 2>&1 | tee build.log
+
+      - name: PRINT KOTLIN ERRORS
+        if: failure()
+        run: |
+          echo "=================== KOTLIN ERRORS ==================="
+          grep -E "^e: |^w: .*[Ee]rror|> Task .* FAILED|Caused by:" build.log | head -n 80 || true
+          echo "=================== END OF ERRORS ==================="
+          echo "--- last 40 lines of raw log ---"
+          tail -n 40 build.log || true
+
+      - name: Upload build log
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
+          retention-days: 7
 
       - name: Upload Debug APK
         uses: actions/upload-artifact@v4
@@ -65,7 +84,7 @@ jobs:
         if: env.SIGNING_KEYSTORE_BASE64 != ''
         env:
           SIGNING_KEYSTORE_FILE: ${{ runner.temp }}/release.keystore
-        run: ./gradlew :app:assembleRelease --no-daemon --stacktrace
+        run: ./gradlew :app:assembleRelease --no-daemon --console=plain
 
       - name: Upload Release APK
         if: env.SIGNING_KEYSTORE_BASE64 != ''
