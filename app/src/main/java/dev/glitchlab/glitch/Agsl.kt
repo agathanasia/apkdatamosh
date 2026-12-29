@@ -4,6 +4,8 @@ import android.graphics.RenderEffect
 import android.graphics.RuntimeShader
 import android.os.Build
 import androidx.annotation.RequiresApi
+import androidx.compose.ui.graphics.asComposeRenderEffect
+import androidx.compose.ui.graphics.RenderEffect as ComposeRenderEffect
 
 /** Живой CRT-шиммер поверх «после»: бегущая полоса, микро-джиттер, мерцание строк. */
 const val CRT_AGSL = """
@@ -29,9 +31,9 @@ fun newCrtShader(): RuntimeShader? =
     if (Build.VERSION.SDK_INT >= 33) try { RuntimeShader(CRT_AGSL) } catch (t: Throwable) { null } else null
 
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
-fun crtRenderEffect(shader: RuntimeShader, amount: Float, time: Float, w: Float, h: Float): RenderEffect? = try {
+fun crtRenderEffect(shader: RuntimeShader, amount: Float, time: Float, w: Float, h: Float): ComposeRenderEffect? = try {
     shader.setFloatUniform("resolution", w, h)
     shader.setFloatUniform("time", time)
     shader.setFloatUniform("amount", amount)
-    RenderEffect.createRuntimeShaderEffect(shader, "content")
+    RenderEffect.createRuntimeShaderEffect(shader, "content").asComposeRenderEffect()
 } catch (t: Throwable) { null }
