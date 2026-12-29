@@ -51,8 +51,8 @@ fun seedScheme(seed: Int, dark: Boolean, chromaScale: Float = 1f): ColorScheme {
     ColorUtils.colorToHSL(seed, hsl)
     val hue = hsl[0]
     val sat = (hsl[1] * chromaScale).coerceIn(0f, 1f)
-    fun tone(t: Float, s: Float = sat, h: Float = hue): Int =
-        ColorUtils.HSLToColor(floatArrayOf(h, s.coerceIn(0f, 1f), t / 100f))
+    fun tone(t: Float, s: Float = sat, h: Float = hue): Color =
+        Color(ColorUtils.HSLToColor(floatArrayOf(h, s.coerceIn(0f, 1f), t / 100f)))
     val hue3 = (hue + 60f) % 360f
 
     return if (dark) darkColorScheme(
