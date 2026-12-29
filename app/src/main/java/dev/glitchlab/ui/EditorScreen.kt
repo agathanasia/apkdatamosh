@@ -98,9 +98,9 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.StrokeCap
-import androidx.compose.ui.graphics.drawscope.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
@@ -319,7 +319,7 @@ private fun GlitchCanvas(ui: EditorUiState, vm: EditorViewModel, modifier: Modif
             )
         }
 
-        // ---- маска-кисть: ввод и отрисовка в экранных координатах, без graphicsLayer ----
+        // ---- маска-кисть: ввод и отрисовка в экранных координатах ----
         if (ui.maskMode) {
             var current by remember { mutableStateOf<List<Offset>>(emptyList()) }
             val accent = MaterialTheme.colorScheme.primary
